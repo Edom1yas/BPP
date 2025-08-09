@@ -1,0 +1,49 @@
+# Testing dependencies for BTC Price Sentiment System
+
+# Core testing framework
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-mock>=3.11.1
+pytest-asyncio>=0.21.1
+pytest-xdist>=3.3.1  # Parallel test execution
+pytest-html>=3.2.0   # HTML test reports
+
+# Mocking and fixtures
+responses>=0.23.3     # HTTP request mocking
+freezegun>=1.2.2      # Time mocking
+factory-boy>=3.3.0    # Test data generation
+
+# Database testing
+pytest-postgresql>=5.0.0
+pytest-kafka>=0.6.0
+
+# Performance testing
+pytest-benchmark>=4.0.0
+pytest-timeout>=2.1.0
+
+# Code quality
+flake8>=6.0.0
+black>=23.7.0
+isort>=5.12.0
+mypy>=1.5.0
+
+# Data testing
+great-expectations>=0.17.0  # Data quality testing
+pandas-stubs>=2.0.0         # Pandas type stubs
+
+# Dependencies that match production
+kafka-python>=2.0.2
+psycopg2-binary>=2.9.7
+requests>=2.31.0
+pandas>=2.0.3
+numpy>=1.24.3
+scikit-learn>=1.3.0
+fastapi>=0.111.0
+streamlit>=1.35.0
+plotly>=5.15.0
+
+# Prophet for model testing (optional, may require additional system deps)
+prophet>=1.1.4
+
+# Environment management
+python-dotenv>=1.0.0

@@ -1,0 +1,75 @@
+services:
+  zookeeper:
+    image: bitnami/zookeeper:3.9
+    environment: { ALLOW_ANONYMOUS_LOGIN: "yes" }
+    ports: [ "2181:2181" ]
+
+  kafka:
+    image: bitnami/kafka:3.7
+    depends_on: [ zookeeper ]
+    environment:
+      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+    ports: [ "9092:9092" ]
+
+  postgres:
+    image: postgres:15
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: [ "5432:5432" ]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/database/init.sh:/docker-entrypoint-initdb.d/init.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U btc_app -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api-scheduler:
+    build: ./docker/scheduler
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  btc-producer:
+    build: ./docker/btc_producer
+    env_file: .env
+    depends_on:
+      - kafka
+      - postgres
+
+  news-producer:
+    build: ./docker/news_producer
+    env_file: .env
+    depends_on:
+      - kafka
+      - postgres
+
+  spark-job:
+    build: ./docker/spark_job
+    env_file: .env
+    depends_on: [ kafka ]
+
+  model-service:
+    build: ./docker/model_service
+    env_file: .env
+    ports: [ "8000:8000" ]
+    depends_on: [ spark-job ]
+
+  dashboard:
+    build: ./docker/dashboard
+    env_file: .env
+    ports: [ "8501:8501" ]
+    depends_on: 
+      - model-service
+      - postgres
+
+volumes:
+  postgres_data:

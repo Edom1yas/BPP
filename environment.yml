@@ -1,0 +1,17 @@
+name: rt-btc
+channels: [conda-forge, defaults]
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - pandas
+      - numpy
+      - pyarrow
+      - pyspark==3.5.1
+      - kafka-python
+      - requests
+      - prophet                  # installs cmdstan if toolchain present
+      - fastapi
+      - uvicorn
+      - streamlit
+      - plotly
